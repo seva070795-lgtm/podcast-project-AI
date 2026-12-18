@@ -466,12 +466,21 @@
         </div>
       </div>
 
-      <div class="field">
-        <label class="form-label"><span>Отображение ссылки под кнопкой</span></label>
-        <select id="urlDisplayMode" onchange="renderPreview()">
-          <option value="hide" selected>Скрыть прямую ссылку (только кнопка)</option>
-          <option value="show">Показывать прямую ссылку под кнопкой</option>
-        </select>
+      <div class="field-row">
+        <div class="field">
+          <label class="form-label"><span>Отображение ссылки</span></label>
+          <select id="urlDisplayMode" onchange="renderPreview()">
+            <option value="hide" selected>Скрыть прямую ссылку</option>
+            <option value="show">Показывать под кнопкой</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="form-label"><span>Направление текста</span></label>
+          <select id="dirMode" onchange="renderPreview()">
+            <option value="ltr" selected>LTR (слева направо)</option>
+            <option value="rtl">RTL (справа налево / араб.)</option>
+          </select>
+        </div>
       </div>
 
       <div class="field">
@@ -911,7 +920,17 @@
     showStatus('✅ Тема скопирована: ' + subj, 'ok');
   }
 
-  function buildCardHtml() {
+  function getDirMode() {
+    const el = document.getElementById('dirMode');
+    return el && el.value === 'rtl' ? 'rtl' : 'ltr';
+  }
+
+  function buildCardHtml(dirMode = getDirMode()) {
+    const isRtl = dirMode === 'rtl';
+    const dirAttr = isRtl ? 'rtl' : 'ltr';
+    const alignStart = isRtl ? 'right' : 'left';
+    const padMarkerSide = isRtl ? 'padding-left:6px;' : 'padding-right:6px;';
+
     const badge = substitute(document.getElementById('cardBadge').value);
     const title = substitute(document.getElementById('cardTitle').value);
     const bodyText = substitute(document.getElementById('cardBodyText').value);
@@ -927,48 +946,57 @@
     const bStyle = document.getElementById('borderStyle').value;
     const radius = document.getElementById('borderRadius').value + 'px';
 
-    const borderCss = bStyle === 'none' ? 'none' : `2px ${bStyle} ${borderCol}`;
-    const glowCss = flags.glow ? `box-shadow:0 8px 22px ${btnCol}66;` : '';
+    const borderCss = bStyle === 'none' ? 'border:none;' : `border:2px ${bStyle} ${borderCol};`;
     const garland = flags.garland
-      ? '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto 8px;border-collapse:collapse;"><tr><td align="center" style="font-size:15px;line-height:1.2;letter-spacing:0;text-align:center;">🎄&nbsp;&nbsp;✨&nbsp;&nbsp;❄️&nbsp;&nbsp;🌟&nbsp;&nbsp;❄️&nbsp;&nbsp;✨&nbsp;&nbsp;🎄</td></tr></table>'
+      ? `<table role="presentation" dir="${dirAttr}" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;margin:0 auto 8px auto;border-collapse:collapse;direction:${dirAttr};"><tr><td align="center" style="font-size:15px;line-height:1.2;text-align:center;direction:${dirAttr};">🎄&nbsp;&nbsp;✨&nbsp;&nbsp;❄️&nbsp;&nbsp;🌟&nbsp;&nbsp;❄️&nbsp;&nbsp;✨&nbsp;&nbsp;🎄</td></tr></table>`
       : '';
     const sparkles = flags.sparkles ? '✨ ' : '';
     const flake = flags.flakes ? '❄ ' : '';
 
     const bulletsHtml = activeBullets
       .map(b => b.trim()).filter(Boolean)
-      .map(b => `<tr><td align="left" style="padding:5px 0;font-size:14px;color:#334155;line-height:1.45;letter-spacing:0;text-align:left;"><span style="color:${btnCol};font-weight:bold;margin-right:6px;">✦</span>${substitute(b)}</td></tr>`)
+      .map(b => `<tr><td align="${alignStart}" style="padding:5px 0;font-size:14px;color:#334155;line-height:1.45;text-align:${alignStart};direction:${dirAttr};"><span style="color:${btnCol};font-weight:bold;${padMarkerSide}">✦</span>${substitute(b)}</td></tr>`)
       .join('');
 
     const visibleUrlBlock = (showUrl && url !== '#')
-      ? `<div style="margin-top:10px;text-align:center;font-size:12px;color:#64748b;word-break:break-all;letter-spacing:0;"><a href="${url}" style="color:${btnCol};text-decoration:underline;">${url}</a></div>`
+      ? `<div style="margin-top:10px;text-align:center;font-size:12px;color:#64748b;word-break:break-all;direction:${dirAttr};"><a href="${url}" target="_blank" rel="noopener noreferrer" style="color:${btnCol};text-decoration:underline;">${url}</a></div>`
       : '';
 
     return `${garland}
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:${borderCss};border-radius:${radius};border-collapse:separate;border-spacing:0;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;letter-spacing:0;text-align:left;">
+<table role="presentation" dir="${dirAttr}" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;direction:${dirAttr};">
   <tr>
-    <td align="center" style="background:linear-gradient(135deg,${g1},${g2});padding:22px 20px;text-align:center;color:#ffffff;letter-spacing:0;border-radius:${radius} ${radius} 0 0;">
-      <div style="display:inline-block;background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:10px;letter-spacing:0;">
-        ${flake}${badge} ${sparkles}
-      </div>
-      <h2 style="margin:0;font-size:21px;line-height:1.3;font-weight:800;color:#ffffff;letter-spacing:0;">${title}</h2>
-    </td>
-  </tr>
-  <tr>
-    <td align="left" style="padding:20px;color:#1e293b;text-align:left;letter-spacing:0;">
-      <p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#334155;text-align:left;letter-spacing:0;">${bodyText}</p>
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:18px;border-collapse:collapse;letter-spacing:0;">
-        ${bulletsHtml}
+    <td align="center" style="padding:0;direction:${dirAttr};">
+      <table role="presentation" dir="${dirAttr}" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;margin:0 auto;background-color:#ffffff;${borderCss}border-radius:${radius};border-collapse:separate;border-spacing:0;overflow:hidden;font-family:Arial,Helvetica,sans-serif;text-align:${alignStart};direction:${dirAttr};">
+        <tr>
+          <td align="center" bgcolor="${g1}" style="background-color:${g1};background-image:linear-gradient(135deg,${g1},${g2});padding:22px 20px;text-align:center;color:#ffffff;direction:${dirAttr};">
+            <div style="display:inline-block;background-color:rgba(255,255,255,0.2);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:10px;color:#ffffff;direction:${dirAttr};">
+              ${flake}${badge} ${sparkles}
+            </div>
+            <h2 style="margin:0;font-size:21px;line-height:1.3;font-weight:800;color:#ffffff;text-align:center;direction:${dirAttr};">${title}</h2>
+          </td>
+        </tr>
+        <tr>
+          <td align="${alignStart}" style="padding:20px;color:#1e293b;text-align:${alignStart};direction:${dirAttr};">
+            <p style="margin:0 0 14px 0;font-size:14px;line-height:1.55;color:#334155;text-align:${alignStart};direction:${dirAttr};">${bodyText}</p>
+            <table role="presentation" dir="${dirAttr}" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:18px;border-collapse:collapse;direction:${dirAttr};">
+              ${bulletsHtml}
+            </table>
+            <table role="presentation" dir="${dirAttr}" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;border-collapse:collapse;direction:${dirAttr};">
+              <tr>
+                <td align="center" bgcolor="${btnCol}" style="background-color:${btnCol};border-radius:12px;text-align:center;">
+                  <a href="${url}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:${btnCol};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 22px;border-radius:12px;">${ctaText}</a>
+                </td>
+              </tr>
+            </table>
+            ${visibleUrlBlock}
+          </td>
+        </tr>
+        <tr>
+          <td align="center" bgcolor="#f8fafc" style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:12px 18px;text-align:center;font-size:12px;color:#64748b;direction:${dirAttr};">
+            ${footer}
+          </td>
+        </tr>
       </table>
-      <div style="text-align:center;letter-spacing:0;">
-        <a href="${url}" style="display:inline-block;background:${btnCol};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 22px;border-radius:12px;letter-spacing:0;${glowCss}">${ctaText}</a>
-      </div>
-      ${visibleUrlBlock}
-    </td>
-  </tr>
-  <tr>
-    <td align="center" style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:12px 18px;text-align:center;font-size:12px;color:#64748b;letter-spacing:0;border-radius:0 0 ${radius} ${radius};">
-      ${footer}
     </td>
   </tr>
 </table>`;
@@ -1095,6 +1123,7 @@
       borderStyle: document.getElementById('borderStyle').value,
       borderRadius: document.getElementById('borderRadius').value,
       urlDisplayMode: document.getElementById('urlDisplayMode').value,
+      dirMode: getDirMode(),
       flags: { ...flags },
       autoRotate,
       bodyCursor,
@@ -1158,6 +1187,7 @@
       if (st.borderStyle) document.getElementById('borderStyle').value = st.borderStyle;
       if (st.borderRadius !== undefined) document.getElementById('borderRadius').value = st.borderRadius;
       if (st.urlDisplayMode) document.getElementById('urlDisplayMode').value = st.urlDisplayMode;
+      if (st.dirMode === 'rtl' || st.dirMode === 'ltr') document.getElementById('dirMode').value = st.dirMode;
 
       if (st.flags && typeof st.flags === 'object') {
         flags = {
@@ -1220,6 +1250,7 @@
     document.getElementById('cardCtaText').value = 'Управление подпиской';
     document.getElementById('cardTitle').value = 'Здравствуйте, {ФИО}!';
     document.getElementById('cardFooter').value = 'Информационное сообщение сервиса · {ДАТА}';
+    document.getElementById('dirMode').value = 'ltr';
     bodyCursor = 0;
     flags = { glow: true, garland: true, sparkles: true, flakes: true };
     autoRotate = true;
@@ -1251,7 +1282,7 @@
   } else {
     rotateTextAndBullets(true);
   }
-  ['input','link','cardSubject','cardBadge','cardCtaText','cardTitle','cardBodyText','cardFooter','bodiesPool','bulletsPool','borderStyle','borderRadius','urlDisplayMode','colBtn','colBorder','colGradStart','colGradEnd'].forEach(id => {
+  ['input','link','cardSubject','cardBadge','cardCtaText','cardTitle','cardBodyText','cardFooter','bodiesPool','bulletsPool','borderStyle','borderRadius','urlDisplayMode','dirMode','colBtn','colBorder','colGradStart','colGradEnd'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', () => saveAllPageData(false));
   });
