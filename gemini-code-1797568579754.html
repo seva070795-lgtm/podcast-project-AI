@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КОНВЕЙЕР АЛИСА — с конструктором открыток</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  :root {
+    --bg: #03050a;
+    --panel: rgba(10, 15, 30, 0.78);
+    --card: rgba(20, 30, 50, 0.85);
+    --border: rgba(100, 150, 255, 0.16);
+    --border-hi: rgba(100, 150, 255, 0.35);
+    --text: #e2e8f0;
+    --muted: #8b9bb4;
+    --green: #10b981;
+    --blue: #3b82f6;
+    --orange: #f59e0b;
+    --purple: #a855f7;
+    --red: #ef4444;
+    --pink: #ec4899;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 20px 100px 20px;
+    background-image: radial-gradient(circle at 50% 0%, rgba(70, 100, 255, 0.08) 0%, transparent 55%);
+  }
+  .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .main-header {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #60a5fa, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding: 6px 0;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  .panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-title-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .panel-title-left::before {
+    content: '';
+    width: 4px; height: 18px;
+    background: var(--blue);
+    border-radius: 2px;
+    box-shadow: 0 0 12px var(--blue);
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(236, 72, 153, 0.18);
+    color: #f9a8d4;
+    border: 1px solid rgba(236, 72, 153, 0.35);
+  }
+
+  /* Сетка из 3 окон */
+  .three-windows {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .three-windows { grid-template-columns: 1fr; }
+  }
+  .win-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  textarea, input[type="text"], select {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  textarea { resize: vertical; line-height: 1.45; }
+  textarea.mono { font-family: 'Courier New', monospace; }
+  textarea:focus, input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+  textarea::placeholder, input::placeholder { color: #475569; }
+  .form-label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; gap: 8px; }
+  .field { margin-bottom: 12px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #2563eb; }
+  .btn-green { background: var(--green); color: #000; font-weight: 700; }
+  .btn-green:hover:not(:disabled) { background: #059669; color: #fff; }
+  .btn-orange { background: var(--orange); color: #000; font-weight: 700; }
+  .btn-orange:hover:not(:disabled) { background: #d97706; color: #fff; }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-purple:hover:not(:disabled) { background: #9333ea; }
+  .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-outline:hover:not(:disabled) { background: rgba(255,255,255,0.06); color: #fff; }
+  .buttons-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+  .btn-thick {
+    min-height: 76px;
+    padding: 16px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .link-row { display: flex; gap: 8px; align-items: stretch; }
+  .link-row input[type="text"] { flex: 1; }
+
+  .batch-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    background: rgba(0,0,0,0.35);
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .batch-counter { font-size: 14px; font-weight: 700; color: var(--green); font-family: monospace; }
+  .batch-current {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    min-height: 150px;
+  }
+  .batch-current::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+  }
+  .batch-current .name { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .badge-messenger {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--green);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    margin: 4px 0;
+  }
+  .batch-current .phone { font-family: 'Courier New', monospace; font-size: 13px; color: var(--blue); line-height: 1.45; }
+  .email-selector { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .email-radio-label {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Courier New', monospace; font-size: 13px; color: var(--orange);
+    cursor: pointer; padding: 2px 6px; border-radius: 6px;
+  }
+  .email-radio-label:hover { background: rgba(245, 158, 11, 0.1); }
+
+  /* Темы и цвета */
+  .themes-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+  .color-item input[type="color"] {
+    width: 100%; height: 36px; border: 1px solid var(--border);
+    border-radius: 8px; background: #0d1322; cursor: pointer;
+  }
+  .toggles-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .toggle-btn {
+    padding: 6px 10px; border-radius: 999px; font-size: 12px;
+    border: 1px solid var(--border); background: rgba(0,0,0,0.4); color: var(--muted);
+  }
+  .toggle-btn.active {
+    background: rgba(236, 72, 153, 0.2); border-color: var(--pink); color: #fff;
+  }
+
+  /* Буллиты */
+  .bullets-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .bullet-item { display: flex; gap: 6px; align-items: center; }
+  .bullet-item input { flex: 1; }
+
+  .vars-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .var-chip {
+    font-size: 11px; background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.3); color: #93c5fd;
+    padding: 3px 7px; border-radius: 6px; cursor: pointer;
+  }
+  .var-chip:hover { background: rgba(59, 130, 246, 0.25); }
+
+  .pool-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-hi);
+  }
+  .pool-textarea {
+    min-height: 92px;
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+  }
+
+  .preview-frame {
+    width: 100%;
+    height: 410px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #0f172a;
+    margin-top: 8px;
+  }
+  .code-view {
+    width: 100%;
+    min-height: 150px;
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+    background: #060912;
+    color: #a5f3fc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  #status {
+    padding: 11px 15px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    display: none; margin-top: 12px;
+  }
+  #status.ok { display: block; background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
+  #status.err { display: block; background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  /* Нижняя панель запуска */
+  .launch-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+    padding: 12px 20px; background: rgba(5, 8, 16, 0.94);
+    backdrop-filter: blur(18px); border-top: 1px solid var(--border);
+  }
+  .launch-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+  #go {
+    flex: 1; padding: 15px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #00c8ff, #9600ff);
+    color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 1px;
+  }
+  #go:hover:not(:disabled) { transform: scale(1.005); }
+  #launch-status { font-size: 12px; color: var(--muted); font-family: monospace; min-width: 150px; text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="main-header">КОНВЕЙЕР АЛИСА — БАЗА И КОНСТРУКТОР ОТКРЫТОК</div>
+
+  <!-- ВЕРХНИЙ БЛОК: БАЗА И ССЫЛКА -->
+  <div class="panel">
+    <div class="panel-title">
+      <div class="panel-title-left">База контактов и управление очередью</div>
+      <span class="badge" id="mskBadge">Дата: —</span>
+    </div>
+
+    <div class="field">
+      <label class="form-label">
+        <span>Исходные данные (база)</span>
+        <button class="btn-outline btn-sm" type="button" onclick="loadSample()">Загрузить пример</button>
+      </label>
+      <textarea id="input" class="mono" style="height:110px;" placeholder="Тимофеева Людмила Николаевна 09.08.1946 15235979&#10;├ L-timofeeva1946@yandex.ru&#10;└ +79108620769"></textarea>
+    </div>
+
+    <div class="buttons-row">
+      <button class="btn-primary" style="flex:1; padding:12px;" onclick="parseBatch()">📋 Разобрать и сохранить</button>
+      <button class="btn-green" style="padding:12px 16px;" onclick="saveAllPageData(true)">💾 Сохранить данные</button>
+      <button class="btn-outline" style="padding:12px 14px;" onclick="exportBackupJson()">⬇ Бэкап .json</button>
+      <button class="btn-danger" onclick="clearContacts()">Очистить базу</button>
+    </div>
+
+    <div id="batch-nav-panel" style="display:none; margin-top:16px;">
+      <div class="batch-nav">
+        <button class="btn-outline btn-sm" id="btn-prev" onclick="prevBatchItem()" disabled>← Назад</button>
+        <div class="batch-counter" id="batch-counter">0 из 0</div>
+        <button class="btn-outline btn-sm" id="btn-next" onclick="nextBatchItem()" disabled>Вперёд →</button>
+      </div>
+
+      <div class="batch-current">
+        <div class="name" id="batch-name-text">—</div>
+        <div id="batch-messenger-container"></div>
+        <div class="phone" id="batch-phone">—</div>
+        <div class="email-selector" id="batch-email-selector"></div>
+      </div>
+
+      <div class="buttons-row">
+        <button class="btn-purple btn-thick" style="flex:1;" onclick="copySubject()">📝 Копировать тему</button>
+        <button class="btn-orange btn-thick" style="flex:1;" onclick="copyBatchEmail()">📧 Копировать почту</button>
+        <button class="btn-primary btn-thick" style="flex:1;" onclick="copyBatchAllEmail()">📄 Копировать всё</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px; margin-bottom:0;">
+      <label class="form-label"><span>Ссылка для кнопки в открытке (URL)</span></label>
+      <div class="link-row">
+        <input type="text" id="link" placeholder="https://ваша-ссылка.ru/... (если без https:// — добавится автоматически)" oninput="renderPreview()">
+        <button type="button" class="btn-primary" onclick="pasteLink()">📋 Вставить</button>
+      </div>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <!-- НИЖНИЙ БЛОК: 3 ОКНА -->
+  <div class="three-windows">
+
+    <!-- ОКНО 1: РЕДАКТОР ТЕКСТА И СОДЕРЖАНИЯ -->
+    <div class="win-card">
+      <div class="panel-title">
+        <div class="panel-title-left">1. Текст открытки</div>
+      </div>
+
+      <div class="vars-bar">
+        <span class="var-chip" onclick="copyToClipboard('{ФИО}')">{ФИО}</span>
+        <span class="var-chip" onclick="copyToClipboard('{ФИО_ПОЛНОЕ}')">{ФИО_ПОЛНОЕ}</span>
+        <span class="var-chip" onclick="copyToClipboard('{ДАТА}')">{ДАТА}</span>
+        <span class="var-chip" onclick="copyToClipboard('{tomorrow}')">{tomorrow}</span>
+        <span class="var-chip" onclick="copyToClipboard('{ССЫЛКА}')">{ССЫЛКА}</span>
+      </div>
+
+      <div class="field">
+        <label class="form-label"><span>Тема письма</span></label>
+        <input type="text" id="cardSubject" value="{ФИО}, напоминание по доступу к Алисе ({ДАТА})" oninput="renderPreview()">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="form-label"><span>Бейдж в шапке</span></label>
+          <input type="text" id="cardBadge" value="Алиса Премиум" oninput="renderPreview()">
+        </div>
+        <div class="field">
+          <label class="form-label"><span>Текст кнопки (CTA)</span></label>
+          <input type="text" id="cardCtaText" value="Управление подпиской" oninput="renderPreview()">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="form-label"><span>Заголовок открытки</span></label>
+        <input type="text" id="cardTitle" value="Здравствуйте, {ФИО}!" oninput="renderPreview()">
+      </div>
+
+      <div class="field">
+        <label class="form-label">
+          <span>Основной текст письма</span>
+          <span class="badge" id="bodyIdxBadge">#1 / 30</span>
+        </label>
+        <textarea id="cardBodyText" rows="4" oninput="renderPreview()"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="form-label">
+          <span>Маркированный список</span>
+          <button type="button" class="btn-outline btn-sm" onclick="addBullet()">+ Пункт</button>
+        </label>
+        <div class="bullets-list" id="activeBulletsList"></div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <label class="form-label"><span>Подвал открытки</span></label>
+        <input type="text" id="cardFooter" value="Информационное сообщение сервиса · {ДАТА}" oninput="renderPreview()">
+      </div>
+    </div>
+
+    <!-- ОКНО 2: ОФОРМЛЕНИЕ, ТЕМЫ И ПУЛЫ 30/30 -->
+    <div class="win-card">
+      <div class="panel-title">
+        <div class="panel-title-left">2. Темы и пулы 30/30</div>
+        <span class="badge" id="themeNameBadge">Яркий розовый</span>
+      </div>
+
+      <div class="field">
+        <label class="form-label"><span>Готовые темы</span></label>
+        <div class="themes-bar">
+          <button type="button" class="btn-outline btn-sm" onclick="applyTheme('pink')">Яркий розовый</button>
+          <button type="button" class="btn-outline btn-sm" onclick="applyTheme('blue')">Снежно-голубой</button>
+          <button type="button" class="btn-outline btn-sm" onclick="applyTheme('emerald')">Изумрудная ель</button>
+          <button type="button" class="btn-outline btn-sm" onclick="applyTheme('gold')">Золотая ночь</button>
+          <button type="button" class="btn-outline btn-sm" onclick="applyTheme('red')">Красный праздничный</button>
+        </div>
+      </div>
+
+      <div class="color-grid">
+        <div class="color-item">
+          <label class="form-label"><span>Цвет кнопки</span></label>
+          <input type="color" id="colBtn" value="#EC4899" oninput="renderPreview()">
+        </div>
+        <div class="color-item">
+          <label class="form-label"><span>Цвет рамки</span></label>
+          <input type="color" id="colBorder" value="#F472B6" oninput="renderPreview()">
+        </div>
+        <div class="color-item">
+          <label class="form-label"><span>Градиент начало</span></label>
+          <input type="color" id="colGradStart" value="#FF2E7E" oninput="renderPreview()">
+        </div>
+        <div class="color-item">
+          <label class="form-label"><span>Градиент конец</span></label>
+          <input type="color" id="colGradEnd" value="#9D174D" oninput="renderPreview()">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="form-label"><span>Стиль рамки</span></label>
+          <select id="borderStyle" onchange="renderPreview()">
+            <option value="solid" selected>Сплошная</option>
+            <option value="dashed">Пунктирная</option>
+            <option value="double">Двойная</option>
+            <option value="none">Без рамки</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="form-label"><span>Скругление</span><span id="radiusLabel">20px</span></label>
+          <input type="range" id="borderRadius" min="0" max="32" value="20" style="width:100%;" oninput="renderPreview()">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="form-label"><span>Отображение ссылки под кнопкой</span></label>
+        <select id="urlDisplayMode" onchange="renderPreview()">
+          <option value="hide" selected>Скрыть прямую ссылку (только кнопка)</option>
+          <option value="show">Показывать прямую ссылку под кнопкой</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="form-label"><span>Декор и эффекты</span></label>
+        <div class="toggles-bar">
+          <button type="button" class="toggle-btn active" onclick="toggleFlag('glow', this)">✨ Свечение кнопки</button>
+          <button type="button" class="toggle-btn active" onclick="toggleFlag('garland', this)">🎄 Гирлянда</button>
+          <button type="button" class="toggle-btn active" onclick="toggleFlag('sparkles', this)">🌟 Искры</button>
+          <button type="button" class="toggle-btn active" onclick="toggleFlag('flakes', this)">❄ Снежинки</button>
+          <button type="button" class="toggle-btn active" id="togAutoRotate" onclick="toggleAutoRotate(this)">🔄 Авторотация 30/30</button>
+        </div>
+      </div>
+
+      <!-- 30 вариантов основного текста и 30 вариантов маркированного списка -->
+      <div class="pool-box">
+        <div class="field">
+          <label class="form-label">
+            <span>Основной текст письма — 30 тем (по 1 на строку)</span>
+            <span class="badge" id="bodiesCount">30 / 30</span>
+          </label>
+          <textarea id="bodiesPool" class="pool-textarea" oninput="updatePoolCounts()"></textarea>
+        </div>
+
+        <div class="field" style="margin-bottom:8px;">
+          <label class="form-label">
+            <span>Маркированный список — 30 пунктов (по 1 на строку)</span>
+            <span class="badge" id="bulletsPoolCount">30 / 30</span>
+          </label>
+          <textarea id="bulletsPool" class="pool-textarea" oninput="updatePoolCounts()"></textarea>
+        </div>
+
+        <div class="buttons-row" style="margin-top:6px;">
+          <button type="button" class="btn-green btn-sm" style="flex:1;" onclick="saveAllPageData(true)">💾 Сохранить данные</button>
+          <button type="button" class="btn-outline btn-sm" onclick="resetSavedData()">↺ Сброс</button>
+        </div>
+        <button type="button" class="btn-purple btn-sm" style="width:100%; margin-top:6px;" onclick="rotateTextAndBullets(true)">
+          🎲 Обновить основной текст и список сейчас
+        </button>
+      </div>
+    </div>
+
+    <!-- ОКНО 3: ПРЕДПРОСМОТР И HTML -->
+    <div class="win-card">
+      <div class="panel-title">
+        <div class="panel-title-left">3. Предпросмотр и HTML</div>
+        <span class="badge" id="prevToBadge">Гость</span>
+      </div>
+
+      <iframe class="preview-frame" id="preview"></iframe>
+
+      <div class="buttons-row">
+        <button type="button" class="btn-primary btn-sm" style="flex:1;" onclick="copyCardVisual()">📋 Копировать открытку</button>
+        <button type="button" class="btn-outline btn-sm" onclick="toggleCodeView()">&lt;/&gt; Код</button>
+        <button type="button" class="btn-green btn-sm" onclick="downloadHtml()">⬇ .html</button>
+      </div>
+
+      <textarea id="code" class="code-view" readonly></textarea>
+    </div>
+
+  </div>
+</div>
+
+<!-- НИЖНЯЯ ПАНЕЛЬ ЗАПУСКА -->
+<div class="launch-bar">
+  <div class="launch-inner">
+    <button id="go" onclick="goNext()" disabled>🚀 ЗАПУСК — скопировать HTML и далее</button>
+    <button class="btn-outline" id="resetQueue" onclick="resetQueue()">↺ Сброс</button>
+    <span id="launch-status"></span>
+  </div>
+</div>
+
+<script>
+  const BODIES_POOL_30 = [
+    "До конца года остаются считаные дни — делимся подборкой новогодних плейлистов и сценариев для дома с Алисой Премиум.",
+    "Поздравляем с наступающим Новым годом и рассказываем, как удобно управлять подпиской и настройками в одном месте.",
+    "Подготовили зимнюю подборку треков, фильмов и сценариев к праздникам для подписчиков Алисы Премиум.",
+    "Напоминаем о возможностях вашей подписки на новогодние каникулы — плейлисты, сценарии и семейный доступ.",
+    "К праздникам собрали удобные сценарии для дома и новогодние подборки — посмотреть детали можно по ссылке.",
+    "В преддверии Нового года делимся идеями для вечера и актуальной информацией по вашей подписке.",
+    "С приближением праздников проверяем готовность к каникулам: музыка, таймеры и настройки подписки под рукой.",
+    "Новогодние каникулы уже близко — собрали полезные функции и подборки для комфортного отдыха дома.",
+    "Поздравляем с наступающими праздниками и напоминаем о текущих опциях вашей подписки.",
+    "К зимним выходным обновили подборки и сценарии — загляните, чтобы настроить всё под себя.",
+    "Пока идёт подготовка к праздникам, удобно проверить статус подписки и доступные новогодние опции.",
+    "Делимся праздничным настроением и краткой сводкой по условиям подписки перед Новым годом.",
+    "Собрали всё для уютных зимних вечеров: от новогодних плейлистов до управления подпиской в пару кликов.",
+    "Наступающий год — хороший повод проверить настройки подписки и выбрать плейлист для каникул.",
+    "Подготовили краткую памятку по подписке к новогодним праздникам — подробности доступны по ссылке.",
+    "К праздникам доступны тематические подборки и быстрый переход к управлению подпиской.",
+    "Делимся зимними сценариями для дома и актуальными сведениями по вашей подписке.",
+    "В предновогодние дни собрали в одном месте информацию о подписке и праздничных возможностях.",
+    "Пусть подготовка к праздникам пройдёт легко — нужные настройки и подборки уже собраны по ссылке.",
+    "К завершению года напоминаем о преимуществах подписки и способах управления ими.",
+    "Собрали новогодние плейлисты и полезные настройки к каникулам — посмотреть можно в пару кликов.",
+    "Напоминаем об основных возможностях подписки на период новогодних праздников.",
+    "Перед праздниками удобно свериться с условиями подписки и подобрать музыку для зимних вечеров.",
+    "Делимся праздничными подборками и напоминанием о том, где посмотреть статус подписки.",
+    "К новогодним дням подготовили удобные сценарии и быстрый доступ к настройкам подписки.",
+    "Информация о вашей подписке и новогодних возможностях собрана на одной странице по ссылке.",
+    "В преддверии каникул напоминаем о текущих параметрах подписки и праздничных опциях.",
+    "Собрали всё необходимое для зимнего отдыха и управления подпиской в удобном формате.",
+    "Поздравляем с наступающим Новым годом — актуальные детали по подписке доступны по ссылке.",
+    "К праздникам подготовили краткий обзор возможностей подписки и ссылку для управления ими."
+  ];
+
+  const BULLETS_POOL_30 = [
+    "Персональный новогодний плейлист без рекламы и пауз",
+    "Умные сценарии для гирлянд, таймеры и праздничные сказки",
+    "Семейный доступ и приоритетная поддержка в праздники",
+    "Специальные новогодние бонусы при продлении до {tomorrow}",
+    "Быстрый доступ к управлению подпиской и настройками в одном месте",
+    "Просмотр статуса подписки и ближайших дат в пару кликов",
+    "Удобные зимние подборки музыки и фильмов для отдыха дома",
+    "Голосовые напоминания о важных делах и подготовке к праздникам",
+    "Понятные сценарии включения света и музыки по команде",
+    "Единый профиль для всей семьи с отдельными настройками",
+    "Регулярные обновления тематических плейлистов и подборок",
+    "Быстрое переключение между сценариями для будней и каникул",
+    "Удобная проверка условий продления без лишних переходов",
+    "Подборки треков для новогодней ночи и уютных вечеров",
+    "Настройка будильников и таймеров на время праздников",
+    "Простой контроль активных опций в личном кабинете",
+    "Рекомендации фильмов и сериалов на зимние выходные",
+    "Гибкое управление подпиской в удобное время",
+    "Праздничные аудиосказки и викторины для всей семьи",
+    "Быстрый переход к основным настройкам сервиса по ссылке",
+    "Актуальная информация о доступных возможностях подписки",
+    "Комфортное прослушивание без отвлекающих вставок",
+    "Удобное планирование домашних дел перед Новым годом",
+    "Поддержка нескольких устройств на одном аккаунте",
+    "Своевременные уведомления о статусе подписки",
+    "Готовые подборки для гостей и праздничных встреч",
+    "Простая настройка сценариев под привычный распорядок дня",
+    "Экономия времени за счёт быстрых действий в один клик",
+    "Приятные сезонные подборки на весь период каникул",
+    "Понятный обзор преимуществ и текущих параметров подписки"
+  ];
+
+  const THEMES = {
+    pink:    { name: "Яркий розовый",        btn: "#EC4899", border: "#F472B6", g1: "#FF2E7E", g2: "#9D174D" },
+    blue:    { name: "Снежно-голубой",       btn: "#0EA5E9", border: "#38BDF8", g1: "#0284C7", g2: "#1E3A8A" },
+    emerald: { name: "Изумрудная ель",       btn: "#10B981", border: "#34D399", g1: "#059669", g2: "#064E3B" },
+    gold:    { name: "Золотая ночь",         btn: "#D97706", border: "#FBBF24", g1: "#F59E0B", g2: "#78350F" },
+    red:     { name: "Красный праздничный",  btn: "#E11D48", border: "#FB7185", g1: "#F43F5E", g2: "#881337" }
+  };
+
+  let parsedBatch = [];
+  let currentBatchIndex = 0;
+  let bodyCursor = 0;
+  let autoRotate = true;
+  let flags = { glow: true, garland: true, sparkles: true, flakes: true };
+  let activeBullets = [];
+
+  /* ===== Даты ===== */
+  function getDates() {
+    const now = new Date();
+    const p = n => String(n).padStart(2, '0');
+    const today = p(now.getDate()) + '.' + p(now.getMonth() + 1) + '.' + now.getFullYear();
+    const tom = new Date(now.getTime() + 86400000);
+    const tomorrow = p(tom.getDate()) + '.' + p(tom.getMonth() + 1) + '.' + tom.getFullYear();
+    return { today, tomorrow };
+  }
+
+  function getGreeting(fio) {
+    const parts = (fio || '').split(/\s+/).filter(Boolean);
+    return [parts[1], parts[2]].filter(Boolean).join(' ') || parts[0] || 'Друг';
+  }
+
+  function normalizeLink(u) {
+    const s = String(u || '').trim();
+    if (!s) return '#';
+    if (/^[a-z][a-z0-9+.\-]*:/i.test(s) || /^\/\//.test(s)) return s;
+    return 'https://' + s;
+  }
+
+  /* ===== Пулы 30/30 и авторотация ===== */
+  function parsePool(id, maxLen = 30) {
+    return document.getElementById(id).value
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean)
+      .slice(0, maxLen);
+  }
+
+  function updatePoolCounts() {
+    const b = parsePool('bodiesPool', 30);
+    const bl = parsePool('bulletsPool', 30);
+    document.getElementById('bodiesCount').textContent = `${b.length} / 30`;
+    document.getElementById('bulletsPoolCount').textContent = `${bl.length} / 30`;
+  }
+
+  function pickUniqueRandom(arr, count) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, Math.min(count, copy.length));
+  }
+
+  function rotateTextAndBullets(force = false) {
+    if (!autoRotate && !force) return;
+    const bodies = parsePool('bodiesPool', 30);
+    const bullets = parsePool('bulletsPool', 30);
+
+    if (bodies.length) {
+      const idx = bodyCursor % bodies.length;
+      document.getElementById('cardBodyText').value = bodies[idx];
+      document.getElementById('bodyIdxBadge').textContent = `#${idx + 1} / ${bodies.length}`;
+      bodyCursor = (bodyCursor + 1) % bodies.length;
+    }
+    if (bullets.length) {
+      activeBullets = pickUniqueRandom(bullets, 4);
+      renderBulletsEditor();
+    }
+    renderPreview();
+  }
+
+  function toggleAutoRotate(btn) {
+    autoRotate = !autoRotate;
+    btn.classList.toggle('active', autoRotate);
+  }
+
+  /* ===== Парсинг базы ===== */
+  function extractData(text) {
+    if (!text) return null;
+    const dateMatch = text.match(/\b(\d{1,2}\.\d{1,2}\.\d{4})\b/);
+    if (!dateMatch) return null;
+    const date = dateMatch[1];
+
+    let fio = '';
+    const lines = text.split('\n');
+    for (let line of lines) {
+      if (line.includes(date)) { fio = line.substring(0, line.indexOf(date)).trim(); break; }
+    }
+    fio = fio.replace(/^\d+[\.\)]\s*(Имя:\s*)?/i, '').replace(/^[^\w\sа-яА-ЯёЁ]+/g, '').replace(/[^\w\sа-яА-ЯёЁ\-]/g, ' ').trim();
+    if (!fio) return null;
+
+    let phones = [], emails = [], messengers = [];
+    const messengerRegex = /\b(max|telegram|tg|тг|whatsapp|wa|ватсап|вотсап|viber|вайбер|vib)\b/gi;
+    let m;
+    while ((m = messengerRegex.exec(text)) !== null) {
+      const w = m[0].toLowerCase();
+      let name = w === 'max' ? 'Max' : (w === 'telegram' || w === 'tg' || w === 'тг') ? 'Telegram' : (w === 'whatsapp' || w === 'wa' || w === 'ватсап' || w === 'вотсап') ? 'WhatsApp' : 'Viber';
+      if (!messengers.includes(name)) messengers.push(name);
+    }
+    for (let line of lines) {
+      if (line.includes('@')) {
+        line.split(/[\s,;]+/).forEach(p => { if (p.includes('@') && !emails.includes(p.trim())) emails.push(p.trim()); });
+      } else {
+        const phoneRegex = /(?:\+7|8)[\s\-\(]*\d{3}[\s\-\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g;
+        let mm;
+        while ((mm = phoneRegex.exec(line)) !== null) {
+          let p = mm[0].replace(/[^\d+]/g, '');
+          if (p.startsWith('8')) p = '+7' + p.slice(1);
+          if (!phones.includes(p)) phones.push(p);
+        }
+      }
+    }
+    return { fio, date, phones, emails, messengers, raw: text.trim() };
+  }
+
+  function loadSample() {
+    document.getElementById('input').value =
+`Тимофеева Людмила Николаевна 09.08.1946 15235979
+├ L-timofeeva1946@yandex.ru
+└ +79108620769
+
+Темин Владимир Израилевич 16.04.1949 MAX 15116842
+├ Temin49@mail.ru
+└ +79164571903`;
+    parseBatch();
+  }
+
+  function parseBatch() {
+    const rawText = document.getElementById('input').value;
+    if (!rawText.trim()) { showStatus('⚠️ Поле базы пустое.', 'err'); return; }
+
+    const blocks = [];
+    let cur = [];
+    rawText.split('\n').forEach((rawLine, i) => {
+      const line = rawLine.trim();
+      if (!line) { if (cur.length) { blocks.push(cur.join('\n')); cur = []; } return; }
+      if (/^[=\-_*~]{3,}$/.test(line)) return;
+      if (i === 0 && !line.match(/\d{1,2}\.\d{1,2}\.\d{4}/) && line.length < 30) return;
+      const isNew = /^(\d+[\.\)]\s*)?(Имя:|ФИО:)/i.test(line) || /^\d+[\.\)]\s/.test(line);
+      if (isNew && cur.length && /\d{1,2}\.\d{1,2}\.\d{4}/.test(cur.join('\n'))) {
+        blocks.push(cur.join('\n')); cur = [];
+      }
+      cur.push(line);
+    });
+    if (cur.length) blocks.push(cur.join('\n'));
+
+    const withEmail = blocks.map(extractData).filter(d => d && d.emails.length > 0);
+    if (!withEmail.length) { showStatus('⚠️ Не найдено контактов с датой и email.', 'err'); return; }
+
+    parsedBatch = withEmail;
+    currentBatchIndex = 0;
+    document.getElementById('batch-nav-panel').style.display = 'block';
+    document.getElementById('go').disabled = false;
+    showStatus('✅ Загружено контактов: ' + parsedBatch.length, 'ok');
+    updateBatchUI();
+    renderPreview();
+    saveAllPageData(false);
+  }
+
+  function clearContacts() {
+    parsedBatch = [];
+    currentBatchIndex = 0;
+    document.getElementById('input').value = '';
+    document.getElementById('batch-nav-panel').style.display = 'none';
+    document.getElementById('go').disabled = true;
+    document.getElementById('prevToBadge').textContent = 'Гость';
+    renderPreview();
+    saveAllPageData(false);
+  }
+
+  function updateBatchUI() {
+    if (!parsedBatch.length) return;
+    const it = parsedBatch[currentBatchIndex];
+    document.getElementById('batch-counter').textContent = `${currentBatchIndex + 1} из ${parsedBatch.length}`;
+    document.getElementById('batch-name-text').textContent = `${it.fio} ${it.date}`;
+    document.getElementById('prevToBadge').textContent = getGreeting(it.fio);
+    document.getElementById('batch-phone').innerHTML = it.phones.length ? it.phones.map(escapeHtml).join('<br>') : '—';
+    document.getElementById('batch-messenger-container').innerHTML = it.messengers.length ? `<span class="badge-messenger">💬 ${it.messengers.join(', ')}</span>` : '';
+
+    const emailCont = document.getElementById('batch-email-selector');
+    emailCont.innerHTML = it.emails.map((email, idx) => `
+      <label class="email-radio-label">
+        <input type="radio" name="email_choice" value="${escapeHtml(email)}" ${idx === 0 ? 'checked' : ''} onchange="parsedBatch[currentBatchIndex].selectedEmail='${escapeHtml(email)}'">
+        ${escapeHtml(email)}
+      </label>
+    `).join('');
+    it.selectedEmail = it.emails[0];
+
+    document.getElementById('btn-prev').disabled = (currentBatchIndex === 0);
+    document.getElementById('btn-next').disabled = (currentBatchIndex === parsedBatch.length - 1);
+  }
+
+  function prevBatchItem() {
+    if (currentBatchIndex > 0) {
+      currentBatchIndex--;
+      updateBatchUI();
+      rotateTextAndBullets(false);
+    }
+  }
+  function nextBatchItem() {
+    if (currentBatchIndex < parsedBatch.length - 1) {
+      currentBatchIndex++;
+      updateBatchUI();
+      rotateTextAndBullets(false);
+    }
+  }
+
+  async function copyBatchEmail() {
+    if (!parsedBatch.length) return;
+    const it = parsedBatch[currentBatchIndex];
+    const email = it.selectedEmail || it.emails[0];
+    await copyToClipboard(email);
+    showStatus('✅ Почта скопирована: ' + email, 'ok');
+  }
+  async function copyBatchAllEmail() {
+    if (!parsedBatch.length) return;
+    const it = parsedBatch[currentBatchIndex];
+    await copyToClipboard(it.raw);
+    showStatus('✅ Скопирована вся карточка: ' + it.fio, 'ok');
+  }
+  async function pasteLink() {
+    try {
+      const t = await navigator.clipboard.readText();
+      document.getElementById('link').value = t.trim();
+      renderPreview();
+      showStatus('✅ Ссылка вставлена', 'ok');
+    } catch (e) { showStatus('⚠️ Разрешите доступ к буферу или вставьте через Ctrl+V', 'err'); }
+  }
+
+  /* ===== Редактор буллитов и тем ===== */
+  function renderBulletsEditor() {
+    const wrap = document.getElementById('activeBulletsList');
+    wrap.innerHTML = '';
+    activeBullets.forEach((val, i) => {
+      const row = document.createElement('div');
+      row.className = 'bullet-item';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = val;
+      inp.oninput = () => { activeBullets[i] = inp.value; renderPreview(); };
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn-danger btn-sm';
+      del.textContent = '✕';
+      del.onclick = () => { activeBullets.splice(i, 1); renderBulletsEditor(); renderPreview(); };
+      row.appendChild(inp);
+      row.appendChild(del);
+      wrap.appendChild(row);
+    });
+  }
+  function addBullet() { activeBullets.push('Новый пункт списка'); renderBulletsEditor(); renderPreview(); }
+
+  function applyTheme(key) {
+    const t = THEMES[key];
+    if (!t) return;
+    document.getElementById('themeNameBadge').textContent = t.name;
+    document.getElementById('colBtn').value = t.btn;
+    document.getElementById('colBorder').value = t.border;
+    document.getElementById('colGradStart').value = t.g1;
+    document.getElementById('colGradEnd').value = t.g2;
+    renderPreview();
+  }
+  function toggleFlag(key, btn) {
+    flags[key] = !flags[key];
+    btn.classList.toggle('active', flags[key]);
+    renderPreview();
+  }
+
+  /* ===== Подстановки и сборка HTML-открытки ===== */
+  function substitute(str) {
+    const { today, tomorrow } = getDates();
+    const r = parsedBatch[currentBatchIndex];
+    const greeting = r ? getGreeting(r.fio) : 'Друг';
+    const fullFio = r ? r.fio : 'Имя Фамилия';
+    const link = normalizeLink(document.getElementById('link').value);
+    return String(str || '')
+      .replace(/\{ФИО\}/g, greeting)
+      .replace(/\{фио\}/g, greeting)
+      .replace(/\{ФИО_ПОЛНОЕ\}/g, fullFio)
+      .replace(/\{ДАТА\}/g, today)
+      .replace(/\{today\}/g, today)
+      .replace(/\{tomorrow\}/g, tomorrow)
+      .replace(/\{ССЫЛКА\}/g, link)
+      .replace(/\{LINK\}/g, link);
+  }
+
+  function copySubject() {
+    const subj = substitute(document.getElementById('cardSubject').value);
+    copyToClipboard(subj);
+    showStatus('✅ Тема скопирована: ' + subj, 'ok');
+  }
+
+  function buildCardHtml() {
+    const badge = substitute(document.getElementById('cardBadge').value);
+    const title = substitute(document.getElementById('cardTitle').value);
+    const bodyText = substitute(document.getElementById('cardBodyText').value);
+    const ctaText = substitute(document.getElementById('cardCtaText').value);
+    const footer = substitute(document.getElementById('cardFooter').value);
+    const url = normalizeLink(document.getElementById('link').value);
+    const showUrl = document.getElementById('urlDisplayMode').value === 'show';
+
+    const btnCol = document.getElementById('colBtn').value;
+    const borderCol = document.getElementById('colBorder').value;
+    const g1 = document.getElementById('colGradStart').value;
+    const g2 = document.getElementById('colGradEnd').value;
+    const bStyle = document.getElementById('borderStyle').value;
+    const radius = document.getElementById('borderRadius').value + 'px';
+
+    const borderCss = bStyle === 'none' ? 'none' : `2px ${bStyle} ${borderCol}`;
+    const glowCss = flags.glow ? `box-shadow:0 8px 22px ${btnCol}66;` : '';
+    const garland = flags.garland
+      ? '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto 8px;border-collapse:collapse;"><tr><td align="center" style="font-size:15px;line-height:1.2;letter-spacing:0;text-align:center;">🎄&nbsp;&nbsp;✨&nbsp;&nbsp;❄️&nbsp;&nbsp;🌟&nbsp;&nbsp;❄️&nbsp;&nbsp;✨&nbsp;&nbsp;🎄</td></tr></table>'
+      : '';
+    const sparkles = flags.sparkles ? '✨ ' : '';
+    const flake = flags.flakes ? '❄ ' : '';
+
+    const bulletsHtml = activeBullets
+      .map(b => b.trim()).filter(Boolean)
+      .map(b => `<tr><td align="left" style="padding:5px 0;font-size:14px;color:#334155;line-height:1.45;letter-spacing:0;text-align:left;"><span style="color:${btnCol};font-weight:bold;margin-right:6px;">✦</span>${substitute(b)}</td></tr>`)
+      .join('');
+
+    const visibleUrlBlock = (showUrl && url !== '#')
+      ? `<div style="margin-top:10px;text-align:center;font-size:12px;color:#64748b;word-break:break-all;letter-spacing:0;"><a href="${url}" style="color:${btnCol};text-decoration:underline;">${url}</a></div>`
+      : '';
+
+    return `${garland}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:${borderCss};border-radius:${radius};border-collapse:separate;border-spacing:0;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;letter-spacing:0;text-align:left;">
+  <tr>
+    <td align="center" style="background:linear-gradient(135deg,${g1},${g2});padding:22px 20px;text-align:center;color:#ffffff;letter-spacing:0;border-radius:${radius} ${radius} 0 0;">
+      <div style="display:inline-block;background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:10px;letter-spacing:0;">
+        ${flake}${badge} ${sparkles}
+      </div>
+      <h2 style="margin:0;font-size:21px;line-height:1.3;font-weight:800;color:#ffffff;letter-spacing:0;">${title}</h2>
+    </td>
+  </tr>
+  <tr>
+    <td align="left" style="padding:20px;color:#1e293b;text-align:left;letter-spacing:0;">
+      <p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#334155;text-align:left;letter-spacing:0;">${bodyText}</p>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:18px;border-collapse:collapse;letter-spacing:0;">
+        ${bulletsHtml}
+      </table>
+      <div style="text-align:center;letter-spacing:0;">
+        <a href="${url}" style="display:inline-block;background:${btnCol};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 22px;border-radius:12px;letter-spacing:0;${glowCss}">${ctaText}</a>
+      </div>
+      ${visibleUrlBlock}
+    </td>
+  </tr>
+  <tr>
+    <td align="center" style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:12px 18px;text-align:center;font-size:12px;color:#64748b;letter-spacing:0;border-radius:0 0 ${radius} ${radius};">
+      ${footer}
+    </td>
+  </tr>
+</table>`;
+  }
+
+  function renderPreview() {
+    document.getElementById('radiusLabel').textContent = document.getElementById('borderRadius').value + 'px';
+    const html = buildCardHtml();
+    document.getElementById('code').value = html;
+    document.getElementById('preview').srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:14px;background:#0f172a;">${html}</body></html>`;
+  }
+
+  /* ===== Копирование и запуск ===== */
+  async function copyToClipboard(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    }
+  }
+
+  async function copyHtml(html) {
+    try {
+      if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([html], { type: 'text/plain' })
+        })]);
+        return true;
+      }
+    } catch (e) {}
+    await copyToClipboard(html);
+    return true;
+  }
+
+  async function copyCardVisual() {
+    await copyHtml(buildCardHtml());
+    showStatus('✅ Открытка скопирована для вставки в почту!', 'ok');
+  }
+
+  function toggleCodeView() {
+    const el = document.getElementById('code');
+    el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+  }
+
+  function downloadHtml() {
+    const blob = new Blob([buildCardHtml()], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'otkrytka-alice.html';
+    a.click();
+  }
+
+  async function goNext() {
+    if (!parsedBatch.length) { showStatus('⚠️ Сначала разберите базу', 'err'); return; }
+    if (currentBatchIndex >= parsedBatch.length) {
+      showStatus('⚠️ База исчерпана — нажмите «Сброс»', 'err');
+      return;
+    }
+    const r = parsedBatch[currentBatchIndex];
+    await copyHtml(buildCardHtml());
+    document.getElementById('link').value = '';
+    showStatus(`✅ Открытка скопирована для: ${r.fio}`, 'ok');
+    document.getElementById('launch-status').textContent = 'скопировано: ' + r.fio.split(' ')[0];
+
+    currentBatchIndex++;
+    if (currentBatchIndex >= parsedBatch.length) {
+      document.getElementById('go').disabled = true;
+      document.getElementById('launch-status').textContent = 'база исчерпана';
+      showStatus('✅ Все получатели обработаны', 'ok');
+      return;
+    }
+    updateBatchUI();
+    rotateTextAndBullets(false);
+  }
+
+  function resetQueue() {
+    if (!parsedBatch.length) return;
+    currentBatchIndex = 0;
+    bodyCursor = 0;
+    document.getElementById('go').disabled = false;
+    document.getElementById('launch-status').textContent = '';
+    updateBatchUI();
+    rotateTextAndBullets(true);
+    showStatus('↺ Очередь сброшена', 'ok');
+  }
+
+  function showStatus(msg, type = 'ok') {
+    const el = document.getElementById('status');
+    el.className = type;
+    el.textContent = msg;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* ===== Сохранение ВСЕХ данных страницы (localStorage) ===== */
+  const STORAGE_KEY = 'conveyor_alice_pp26_full_v2';
+
+  function collectFullPageState() {
+    return {
+      version: 2,
+      savedAt: new Date().toISOString(),
+      rawInput: document.getElementById('input').value,
+      parsedBatch: parsedBatch,
+      currentBatchIndex: currentBatchIndex,
+      link: document.getElementById('link').value,
+      cardSubject: document.getElementById('cardSubject').value,
+      cardBadge: document.getElementById('cardBadge').value,
+      cardCtaText: document.getElementById('cardCtaText').value,
+      cardTitle: document.getElementById('cardTitle').value,
+      cardBodyText: document.getElementById('cardBodyText').value,
+      cardFooter: document.getElementById('cardFooter').value,
+      activeBullets: [...activeBullets],
+      bodiesPool: document.getElementById('bodiesPool').value,
+      bulletsPool: document.getElementById('bulletsPool').value,
+      themeName: document.getElementById('themeNameBadge').textContent,
+      colBtn: document.getElementById('colBtn').value,
+      colBorder: document.getElementById('colBorder').value,
+      colGradStart: document.getElementById('colGradStart').value,
+      colGradEnd: document.getElementById('colGradEnd').value,
+      borderStyle: document.getElementById('borderStyle').value,
+      borderRadius: document.getElementById('borderRadius').value,
+      urlDisplayMode: document.getElementById('urlDisplayMode').value,
+      flags: { ...flags },
+      autoRotate,
+      bodyCursor,
+      launchStatus: document.getElementById('launch-status').textContent,
+      goDisabled: document.getElementById('go').disabled,
+      codeVisible: document.getElementById('code').style.display === 'block'
+    };
+  }
+
+  function saveAllPageData(notify = true) {
+    try {
+      const state = collectFullPageState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (notify) {
+        showStatus(
+          `💾 Сохранено всё: база (${parsedBatch.length} конт.), шаблоны, пулы 30/30 и настройки`,
+          'ok'
+        );
+      }
+    } catch (e) {
+      if (notify) showStatus('⚠️ Не удалось сохранить данные (возможно, переполнен localStorage)', 'err');
+    }
+  }
+
+  function exportBackupJson() {
+    const state = collectFullPageState();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `conveyor-alice-backup-${getDates().today.replace(/\./g, '-')}.json`;
+    a.click();
+    showStatus('⬇ Бэкап сохранён в .json', 'ok');
+  }
+
+  function loadFullPageState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const st = JSON.parse(raw);
+      if (!st || typeof st !== 'object') return false;
+
+      if (typeof st.rawInput === 'string') document.getElementById('input').value = st.rawInput;
+      if (Array.isArray(st.parsedBatch)) {
+        parsedBatch = st.parsedBatch;
+        currentBatchIndex = Math.min(Math.max(0, Number(st.currentBatchIndex) || 0), Math.max(0, parsedBatch.length - 1));
+      }
+      if (typeof st.link === 'string') document.getElementById('link').value = st.link;
+      if (typeof st.cardSubject === 'string') document.getElementById('cardSubject').value = st.cardSubject;
+      if (typeof st.cardBadge === 'string') document.getElementById('cardBadge').value = st.cardBadge;
+      if (typeof st.cardCtaText === 'string') document.getElementById('cardCtaText').value = st.cardCtaText;
+      if (typeof st.cardTitle === 'string') document.getElementById('cardTitle').value = st.cardTitle;
+      if (typeof st.cardBodyText === 'string') document.getElementById('cardBodyText').value = st.cardBodyText;
+      if (typeof st.cardFooter === 'string') document.getElementById('cardFooter').value = st.cardFooter;
+      if (typeof st.bodiesPool === 'string' && st.bodiesPool.trim()) document.getElementById('bodiesPool').value = st.bodiesPool;
+      if (typeof st.bulletsPool === 'string' && st.bulletsPool.trim()) document.getElementById('bulletsPool').value = st.bulletsPool;
+      if (typeof st.themeName === 'string') document.getElementById('themeNameBadge').textContent = st.themeName;
+      if (st.colBtn) document.getElementById('colBtn').value = st.colBtn;
+      if (st.colBorder) document.getElementById('colBorder').value = st.colBorder;
+      if (st.colGradStart) document.getElementById('colGradStart').value = st.colGradStart;
+      if (st.colGradEnd) document.getElementById('colGradEnd').value = st.colGradEnd;
+      if (st.borderStyle) document.getElementById('borderStyle').value = st.borderStyle;
+      if (st.borderRadius !== undefined) document.getElementById('borderRadius').value = st.borderRadius;
+      if (st.urlDisplayMode) document.getElementById('urlDisplayMode').value = st.urlDisplayMode;
+
+      if (st.flags && typeof st.flags === 'object') {
+        flags = {
+          glow: st.flags.glow !== false,
+          garland: st.flags.garland !== false,
+          sparkles: st.flags.sparkles !== false,
+          flakes: st.flags.flakes !== false
+        };
+      }
+      if (typeof st.autoRotate === 'boolean') autoRotate = st.autoRotate;
+      if (typeof st.bodyCursor === 'number') bodyCursor = st.bodyCursor;
+      if (Array.isArray(st.activeBullets) && st.activeBullets.length) activeBullets = st.activeBullets.slice();
+
+      if (parsedBatch.length > 0) {
+        document.getElementById('batch-nav-panel').style.display = 'block';
+        document.getElementById('go').disabled = !!st.goDisabled;
+        updateBatchUI();
+      }
+      if (typeof st.launchStatus === 'string') {
+        document.getElementById('launch-status').textContent = st.launchStatus;
+      }
+      if (st.codeVisible) {
+        document.getElementById('code').style.display = 'block';
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function syncToggleButtons() {
+    const map = [
+      ['glow', '✨ Свечение кнопки'],
+      ['garland', '🎄 Гирлянда'],
+      ['sparkles', '🌟 Искры'],
+      ['flakes', '❄ Снежинки']
+    ];
+    document.querySelectorAll('.toggles-bar .toggle-btn').forEach(btn => {
+      const txt = btn.textContent.trim();
+      const found = map.find(([, label]) => txt === label);
+      if (found) btn.classList.toggle('active', !!flags[found[0]]);
+    });
+    const arBtn = document.getElementById('togAutoRotate');
+    if (arBtn) arBtn.classList.toggle('active', !!autoRotate);
+  }
+
+  function resetSavedData() {
+    localStorage.removeItem(STORAGE_KEY);
+    parsedBatch = [];
+    currentBatchIndex = 0;
+    document.getElementById('input').value = '';
+    document.getElementById('link').value = '';
+    document.getElementById('batch-nav-panel').style.display = 'none';
+    document.getElementById('go').disabled = true;
+    document.getElementById('launch-status').textContent = '';
+    document.getElementById('bodiesPool').value = BODIES_POOL_30.join('\n');
+    document.getElementById('bulletsPool').value = BULLETS_POOL_30.join('\n');
+    document.getElementById('cardSubject').value = '{ФИО}, напоминание по доступу к Алисе ({ДАТА})';
+    document.getElementById('cardBadge').value = 'Алиса Премиум';
+    document.getElementById('cardCtaText').value = 'Управление подпиской';
+    document.getElementById('cardTitle').value = 'Здравствуйте, {ФИО}!';
+    document.getElementById('cardFooter').value = 'Информационное сообщение сервиса · {ДАТА}';
+    bodyCursor = 0;
+    flags = { glow: true, garland: true, sparkles: true, flakes: true };
+    autoRotate = true;
+    applyTheme('pink');
+    syncToggleButtons();
+    updatePoolCounts();
+    rotateTextAndBullets(true);
+    showStatus('↺ Все сохранённые данные страницы сброшены', 'ok');
+  }
+
+  /* ===== Инициализация ===== */
+  document.getElementById('mskBadge').textContent = 'Дата: ' + getDates().today;
+  document.getElementById('bodiesPool').value = BODIES_POOL_30.join('\n');
+  document.getElementById('bulletsPool').value = BULLETS_POOL_30.join('\n');
+  const restored = loadFullPageState();
+  updatePoolCounts();
+  syncToggleButtons();
+  if (restored) {
+    if (!activeBullets.length) {
+      activeBullets = pickUniqueRandom(parsePool('bulletsPool', 30), 4);
+    }
+    renderBulletsEditor();
+    renderPreview();
+    const bodies = parsePool('bodiesPool', 30);
+    if (bodies.length) {
+      document.getElementById('bodyIdxBadge').textContent = `#${((bodyCursor - 1 + bodies.length) % bodies.length) + 1} / ${bodies.length}`;
+    }
+    showStatus(`💾 Восстановлены все данные страницы (${parsedBatch.length} конт. в очереди)`, 'ok');
+  } else {
+    rotateTextAndBullets(true);
+  }
+  ['input','link','cardSubject','cardBadge','cardCtaText','cardTitle','cardBodyText','cardFooter','bodiesPool','bulletsPool','borderStyle','borderRadius','urlDisplayMode','colBtn','colBorder','colGradStart','colGradEnd'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', () => saveAllPageData(false));
+  });
+</script>
+</body>
+</html>
